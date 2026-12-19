@@ -1,0 +1,6 @@
+policy:
+  allow_implicit_invocation: true
+interface:
+  display_name: 多模型任务路由
+  short_description: 规划、执行和分级审查任务
+  default_prompt: 使用 $cost-router 规划路由本任务，并按当前会话实际可用能力执行。

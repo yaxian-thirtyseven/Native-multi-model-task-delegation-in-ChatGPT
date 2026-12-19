@@ -1,0 +1,20 @@
+{
+  "name": "personal-local",
+  "interface": {
+    "displayName": "Personal Local Plugins"
+  },
+  "plugins": [
+    {
+      "name": "multi-model-router",
+      "source": {
+        "source": "local",
+        "path": "./plugins/multi-model-router"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "productivity"
+    }
+  ]
+}

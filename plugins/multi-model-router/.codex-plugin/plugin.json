@@ -1,0 +1,6 @@
+{
+  "name": "multi-model-router",
+  "version": "1.0.0",
+  "description": "面向 Codex 桌面端的多模型任务路由、工具优先执行与分级检查。",
+  "skills": "./skills/"
+}
