@@ -23,6 +23,21 @@ MANAGED = (
 ROLES = ("worker_sol.toml", "worker_luna.toml", "reviewer_luna.toml", "reviewer_sol.toml")
 
 
+BATCH_HINT = """<!-- cost-router:batch:start -->
+仅主线程：若可用技能中有 multi-model-router:cost-router，批量改名、转换、查重、核对名单等任务须在操作前读取并遵循该技能。规则明确的批处理整批只派一次 worker_luna，当前已是 Luna 则直接完成。
+<!-- cost-router:batch:end -->"""
+
+
+def batch_hint(original: bytes) -> bytes:
+    start, _, end = BATCH_HINT.splitlines()
+    a, b = start.encode(), end.encode()
+    if a in original or b in original:
+        if original.count(a) != 1 or original.count(b) != 1 or original.index(a) > original.index(b):
+            raise ValueError("批处理标记异常")
+        return original.partition(a)[0] + BATCH_HINT.encode() + original.partition(b)[2]
+    return original + (b"\n\n" if original else b"") + BATCH_HINT.encode() + b"\n"
+
+
 def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8") if path.exists() else ""
 
@@ -82,6 +97,8 @@ def _render(home: Path, planner: str = "gpt-6.2-sol") -> dict[Path, bytes]:
     agents.update(max_concurrent_threads_per_session=3, max_depth=1)
 
     files: dict[Path, bytes] = {config: tomlkit.dumps(doc).encode()}
+    guide = codex / "AGENTS.md"
+    files[guide] = batch_hint(guide.read_bytes() if guide.exists() else b"")
     for profile, model in (("luna", "gpt-6-luna"), ("sol", "gpt-6.2-sol")):
         p = codex / f"{profile}.config.toml"
         pd = tomlkit.parse(_read(p))
@@ -166,7 +183,7 @@ def prepare(home: Path, planner: str = "gpt-6.2-sol") -> Path:
     """Install managed config/plugin files and return the personal marketplace path."""
     home = _validate_home(Path(home), create=True)
     # Validate every potential read/write location before lock creation or rendering.
-    destinations = [home / ".codex/config.toml", home / ".codex/luna.config.toml",
+    destinations = [home / ".codex/AGENTS.md", home / ".codex/config.toml", home / ".codex/luna.config.toml",
                     home / ".codex/sol.config.toml", home / ".agents/plugins/marketplace.json",
                     home / ".codex/.routing-setup.lock"]
     destinations += [home / ".codex/agents" / role for role in ROLES]

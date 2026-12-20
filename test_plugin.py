@@ -66,6 +66,11 @@ class RoutingBudgetTest(unittest.TestCase):
                      "禁止 followup_task 循环", "禁止外发", "不重试", "不绕过沙盒"):
             self.assertIn(term, rules)
         self.assertNotIn("主线程须将全部执行派单", rules)
+        for term in ("批处理优先于短任务例外", "操作文件前整批只派一次 worker_luna",
+                     "不按文件或步骤拆单", "不复制名单", "当前已是目标模型则直接做",
+                     "实际执行者及是否回退", "不得以主模型更强"):
+            self.assertIn(term, rules)
+        self.assertNotIn("委派开销更高时自己完成", rules)
 
 
 if __name__ == "__main__":

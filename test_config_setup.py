@@ -9,6 +9,15 @@ import config_setup
 
 
 class PrepareTests(unittest.TestCase):
+    def test_batch_hint_preserves_existing_instructions(self):
+        before = b"local rules\r\n"
+        merged = config_setup.batch_hint(before)
+        self.assertTrue(merged.startswith(before))
+        self.assertIn(b"multi-model-router:cost-router", merged)
+        self.assertEqual(config_setup.batch_hint(merged), merged)
+        with self.assertRaises(ValueError):
+            config_setup.batch_hint(b"<!-- cost-router:batch:start -->")
+
     def test_external_change_during_render_is_not_overwritten(self):
         with tempfile.TemporaryDirectory() as td:
             home = Path(td)
