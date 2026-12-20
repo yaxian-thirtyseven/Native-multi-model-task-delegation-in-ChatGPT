@@ -56,5 +56,17 @@ class PluginInstallTest(unittest.TestCase):
                 self.assertIn(rule, skill)
 
 
+class RoutingBudgetTest(unittest.TestCase):
+    def test_dispatch_budget(self):
+        from pathlib import Path
+        rules = (Path(__file__).parent / "plugins/multi-model-router/skills/cost-router/SKILL.md").read_text(encoding="utf-8")
+        self.assertLess(len(rules.encode()), 2300)
+        for term in ("纯对话", "一次交一个 worker_luna", 'fork_turns="none"',
+                     "不轮询", "followup_task", "reviewer_sol", "仍有证据失败则计为 2"):
+            self.assertIn(term, rules)
+        self.assertEqual(rules.count("目标、范围、约束"), 2)
+        self.assertIn("所有独立 exec 含返工须授权", rules)
+
+
 if __name__ == "__main__":
     unittest.main()
