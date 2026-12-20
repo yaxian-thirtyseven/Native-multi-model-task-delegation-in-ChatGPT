@@ -61,11 +61,11 @@ class RoutingBudgetTest(unittest.TestCase):
         from pathlib import Path
         rules = (Path(__file__).parent / "plugins/multi-model-router/skills/cost-router/SKILL.md").read_text(encoding="utf-8")
         self.assertLess(len(rules.encode()), 2500)
-        for term in ("纯对话", "主线程须将全部执行派单", "一次交一个 worker_luna", 'fork_turns="none"',
-                     "不轮询", "followup_task", "reviewer_sol", "连续两次失败后", "随即优先 followup_task 交还原 worker_luna"):
+        for term in ("纯对话", "gpt-6-luna", "deepseek-flash", "gpt-6.2-sol",
+                     "gpt-6.3-astra", 'fork_turns="none"', "不逐级试跑", "二者合计一次",
+                     "禁止 followup_task 循环", "禁止外发", "不重试", "不绕过沙盒"):
             self.assertIn(term, rules)
-        self.assertEqual(rules.count("目标、范围、约束"), 2)
-        self.assertIn("所有独立 exec 含返工须授权", rules)
+        self.assertNotIn("主线程须将全部执行派单", rules)
 
 
 if __name__ == "__main__":

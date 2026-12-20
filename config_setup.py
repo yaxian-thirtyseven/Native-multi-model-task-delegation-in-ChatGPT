@@ -15,11 +15,12 @@ import tomlkit
 ROOT = Path(__file__).resolve().parent
 PLUGIN = ROOT / "plugins/multi-model-router"
 MANAGED = (
+    ("skills/cost-router/scripts/flash.py", PLUGIN / "skills/cost-router/scripts/flash.py"),
     (".codex-plugin/plugin.json", PLUGIN / ".codex-plugin/plugin.json"),
     ("skills/cost-router/SKILL.md", PLUGIN / "skills/cost-router/SKILL.md"),
     ("skills/cost-router/agents/openai.yaml", PLUGIN / "skills/cost-router/agents/openai.yaml"),
 )
-ROLES = ("worker_luna.toml", "reviewer_luna.toml", "reviewer_sol.toml")
+ROLES = ("worker_sol.toml", "worker_luna.toml", "reviewer_luna.toml", "reviewer_sol.toml")
 
 
 def _read(path: Path) -> str:

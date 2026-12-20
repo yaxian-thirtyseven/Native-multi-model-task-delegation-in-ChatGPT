@@ -34,7 +34,11 @@ PYTHONPATH=$PWD/.deps python3 install.py --planner gpt-6.3-astra
 - 低难度：“$cost-router 帮我把这个函数改名并更新调用点，先检查引用，完成后跑相关测试。”
 - 高难度：“$cost-router 分析这次认证改造，先检查边界和现有测试，再规划执行；修改完成后用独立审查角色检查并发、安全和回归风险。”
 
-这些是路由示例，不保证每个桌面端版本都能按请求指定子代理角色、模型或推理档位；实际能力以当前会话提供的工具和模型为准。规则要求可委派执行使用 `worker_luna`，低档复核使用 `reviewer_luna`，复杂或高风险审查使用 `reviewer_sol`，但规则本身不能强制桌面端提供这些能力。
+按整项工作选一次。机械批处理用 Luna，中等公开文本或通用算法用 DeepSeek Flash，跨模块实施用 Sol，高风险多系统问题用 Astra。短任务直接做。已有上下文优先复用，默认最多派一次或发一次 API 请求，失败后当前会话补齐。不自动唤醒审查者。
+
+这是会话指令，无法强制切换当前主模型或保证额度。对大量同类小任务，可在启动时直接选 Luna，避免先启动强模型。仅在宿主提供目标模型时使用该档。
+
+Flash 是单次 HTTPS 文本调用，无文件和终端权限。仅在允许联网的环境中通过安全凭据管理方式提供环境变量 `DEEPSEEK_API_KEY`，不要把值写进提示、参数或仓库。WSL 未设置该变量时，可读取 Windows 当前用户的 DPAPI 加密文件 `%LOCALAPPDATA%\CodexRouting\flash.dpapi`（CurrentUser、ASCII、无附加熵）。删除此文件可移除本地备用凭据。使用 Windows 互操作和网络须符合当前沙盒授权。调用 `在技能目录运行 wsl.exe --exec python3 -I scripts/flash.py --public（须已获准使用 WSL，在 WSL 环境提供密钥）`，从标准输入传入不超过 4000 字符的公开 UTF-8 文本。内容筛查不能替代人工脱敏。输出上限 1024 tokens。未配置或请求失败返回 2，继续在当前会话处理。DeepSeek 独立计费。
 
 ## 权限与规则边界
 
@@ -50,6 +54,6 @@ PYTHONPATH=$PWD/.deps python3 install.py --planner gpt-6.3-astra
 codex plugin remove multi-model-router
 ```
 
-随后在 Windows 用户目录删除安装生成的 `.agents/plugins/marketplace.json` 中 `multi-model-router` 条目，以及 `.codex/local-plugins/multi-model-router` 和 `.codex/agents/{worker_luna,reviewer_luna,reviewer_sol}.toml`。若要恢复旧配置，从安装时生成的 `config.toml.bak.*` 备份还原；个人原有配置或 marketplace 内容应根据对应备份恢复，不要直接覆盖其他自定义设置。
+随后在 Windows 用户目录删除安装生成的 `.agents/plugins/marketplace.json` 中 `multi-model-router` 条目，以及 `.codex/local-plugins/multi-model-router` 和 `.codex/agents/{worker_luna,worker_sol,reviewer_luna,reviewer_sol}.toml`。若要恢复旧配置，从安装时生成的 `config.toml.bak.*` 备份还原；个人原有配置或 marketplace 内容应根据对应备份恢复，不要直接覆盖其他自定义设置。
 
 更多插件格式与构建说明见 [OpenAI 官方插件文档](https://developers.openai.com/plugins/build/plugins)。本仓库说明不代表已在终端用户设备完成安装验证。

@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent
 PLUGIN = "multi-model-router"
 MARKETPLACE = "personal-local"
 MODEL_EFFORTS = {"gpt-6-luna": {"low", "medium"}, "gpt-6.2-sol": {"medium"}, "gpt-6.3-astra": {"medium"}}
-ROLES = ("worker_luna", "reviewer_luna", "reviewer_sol")
+ROLES = ("worker_sol", "worker_luna", "reviewer_luna", "reviewer_sol")
 
 def run(argv: list[str], timeout: int = 12) -> subprocess.CompletedProcess[str]:
     return subprocess.run(argv, cwd="/mnt/c", text=True, encoding="utf-8", errors="replace",
@@ -108,7 +108,7 @@ def check(exe: str, home: Path, planner: str, require_installed: bool = True) ->
     out.append("prompt-input skill cost-router: visible")
     out.append("prompt-input agent_type: "+("visible" if visible["agent_type"] else "not exposed by this CLI build; cannot infer agent visibility"))
     import tomllib
-    expectations={"worker_luna":("gpt-6-luna","medium","workspace-write"),"reviewer_luna":("gpt-6-luna","low","read-only"),"reviewer_sol":("gpt-6.2-sol","medium","read-only")}
+    expectations={"worker_sol":("gpt-6.2-sol","medium","workspace-write"),"worker_luna":("gpt-6-luna","medium","workspace-write"),"reviewer_luna":("gpt-6-luna","low","read-only"),"reviewer_sol":("gpt-6.2-sol","medium","read-only")}
     for role,(model,effort,sandbox) in expectations.items():
         source=ROOT/"agents"/(role+".toml"); deployed=home/".codex/agents"/(role+".toml")
         if not source.is_file() or not deployed.is_file() or source.read_bytes()!=deployed.read_bytes():
