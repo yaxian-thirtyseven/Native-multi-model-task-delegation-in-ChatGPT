@@ -14,6 +14,7 @@ class PrepareTests(unittest.TestCase):
         merged = config_setup.batch_hint(before)
         self.assertTrue(merged.startswith(before))
         self.assertIn(b"multi-model-router:cost-router", merged)
+        self.assertIn("编写或修改函数、脚本和业务逻辑".encode(), merged)
         self.assertEqual(config_setup.batch_hint(merged), merged)
         with self.assertRaises(ValueError):
             config_setup.batch_hint(b"<!-- cost-router:batch:start -->")

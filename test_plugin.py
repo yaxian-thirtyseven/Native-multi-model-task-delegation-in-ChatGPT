@@ -62,7 +62,7 @@ class RoutingPolicyTest(unittest.TestCase):
         cls.rules = (Path(__file__).parent / "plugins/multi-model-router/skills/cost-router/SKILL.md").read_text(encoding="utf-8")
 
     def test_dispatch_budget_and_permissions(self):
-        self.assertLess(len(self.rules.encode()), 3300)
+        self.assertLess(len(self.rules.encode()), 4000)
         for rule in ("纯对话", "不逐级试跑", "单一任务最多一次额外调用",
                      "混合任务默认最多两次", "均合计原生派单和外部调用",
                      'fork_turns="none"', "当前已是目标模型则直接做对应部分",
@@ -81,7 +81,8 @@ class RoutingPolicyTest(unittest.TestCase):
         for rule in ("gpt-6-luna", "批处理优先于短任务例外", "操作文件前整批只派一次 worker_luna",
                      "不按文件或步骤拆单", "不复制名单", "不发往外部 API"):
             self.assertIn(rule, luna)
-        for rule in ("deepseek-flash 仅用于中等、独立", "公开脱敏摘要", "禁止外发",
+        for rule in ("deepseek-flash 仅用于中等、独立", "公开脱敏摘要", "已获用户授权且 WSL 本机存在",
+                     "优先调用一次 --sanitized-code", "禁止外发",
                      "不重试、不绕过沙盒"):
             self.assertIn(rule, flash)
         self.assertIn("gpt-6.2-sol（worker_sol）处理困难及高风险实现", sol)

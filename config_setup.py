@@ -24,7 +24,7 @@ ROLES = ("worker_sol.toml", "worker_luna.toml", "reviewer_luna.toml", "reviewer_
 
 
 BATCH_HINT = """<!-- cost-router:batch:start -->
-仅主线程：若可用技能中有 multi-model-router:cost-router，批量改名、转换、查重、核对名单等任务须在操作前读取并遵循该技能。规则明确的批处理整批只派一次 worker_luna，当前已是 Luna 则直接完成。
+仅主线程：若可用技能中有 multi-model-router:cost-router，批量改名、转换、查重、核对名单及需要分析、编写或修改函数、脚本和业务逻辑的任务，须在操作前读取并遵循该技能。规则明确的批处理整批只派一次 worker_luna，当前已是 Luna 则直接完成。
 <!-- cost-router:batch:end -->"""
 
 
@@ -33,7 +33,7 @@ def batch_hint(original: bytes) -> bytes:
     a, b = start.encode(), end.encode()
     if a in original or b in original:
         if original.count(a) != 1 or original.count(b) != 1 or original.index(a) > original.index(b):
-            raise ValueError("批处理标记异常")
+            raise ValueError("路由提示标记异常")
         return original.partition(a)[0] + BATCH_HINT.encode() + original.partition(b)[2]
     return original + (b"\n\n" if original else b"") + BATCH_HINT.encode() + b"\n"
 
